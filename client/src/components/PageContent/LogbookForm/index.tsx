@@ -1,21 +1,18 @@
 import { Award, Car, Package, Save, Trash2, UploadCloud } from "lucide-react"
+import { Controller } from "react-hook-form"
 
+import { stringToTitleCase } from "@/lib/utils"
+
+import { Button } from "@/components/ui/button"
 import {
   Field,
-  FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field"
-
-import { Label } from "@/components/ui/label"
-
-import type { VehicleFormType } from "@/models/vehicle"
-
-import { useVehicleForm } from "@/hooks/useVehicle"
 import { Form } from "@/components/ui/form"
-import { Controller } from "react-hook-form"
-
+import { Label } from "@/components/ui/label"
+import { Separator } from "@/components/ui/separator"
 import {
   Select,
   SelectContent,
@@ -24,12 +21,12 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 
+import type { VehicleFormType } from "@/models/vehicle"
+
+import { useVehicleForm } from "@/hooks/useVehicle"
+
 import { MODELS } from "@/assets/vehiclePayload"
 import type { Make, Model, Badge } from "@/assets/vehiclePayload"
-
-import { stringToTitleCase } from "@/lib/utils"
-import { Separator } from "@/components/ui/separator"
-import { Button } from "@/components/ui/button"
 
 const preDefinedVehicles = [
   {
