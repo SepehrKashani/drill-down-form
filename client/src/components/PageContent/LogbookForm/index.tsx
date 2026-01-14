@@ -1,4 +1,4 @@
-import { Save, Trash2, UploadCloud } from "lucide-react"
+import { Award, Car, Package, Save, Trash2, UploadCloud } from "lucide-react"
 
 import {
   Field,
@@ -7,6 +7,8 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field"
+
+import { Label } from "@/components/ui/label"
 
 import type { VehicleFormType } from "@/models/vehicle"
 
@@ -26,6 +28,27 @@ import { MODELS } from "@/assets/vehiclePayload"
 import type { Make, Model, Badge } from "@/assets/vehiclePayload"
 
 import { stringToTitleCase } from "@/lib/utils"
+import { Separator } from "@/components/ui/separator"
+import { Button } from "@/components/ui/button"
+
+const preDefinedVehicles = [
+  {
+    make: "tesla",
+    model: "Model 3",
+    badge: "Performance",
+  },
+  {
+    make: "ford",
+    model: "Ranger",
+    badge: "Raptor",
+  },
+  {
+    make: "bmw",
+    model: "130d",
+    badge: "xDrive 26d",
+  },
+]
+
 const LogbookForm = () => {
   const vehicleFormPayload = useVehicleForm()
   const {
@@ -168,11 +191,23 @@ const LogbookForm = () => {
                       </SelectTrigger>
 
                       <SelectContent>
-                        {Object.keys(
+                        {Object.values(
                           MODELS?.[makeValue]?.[modelValue] ?? {}
                         )?.map((badge) => (
-                          <SelectItem value={badge}>
-                            {stringToTitleCase(badge)}
+                          <SelectItem
+                            value={
+                              badge as Badge<
+                                typeof makeValue,
+                                typeof modelValue
+                              >
+                            }
+                          >
+                            {stringToTitleCase(
+                              badge as Badge<
+                                typeof makeValue,
+                                typeof modelValue
+                              >
+                            )}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -186,6 +221,41 @@ const LogbookForm = () => {
               />
             )}
           </FieldGroup>
+
+          <Separator className='my-8' />
+
+          <Label className='text-md font-semibold'>Select a vehicle</Label>
+
+          <div className='grid grid-cols-3 gap-4 h-auto w-full justify-start items-start text-left'>
+            {preDefinedVehicles.map((vehicle, index) => {
+              const { badge, make, model } = vehicle
+              return (
+                <Button
+                  className='flex flex-col gap-4 h-auto items-start mt-4'
+                  key={index}
+                  variant={"outline"}
+                >
+                  <p className='flex gap-2 items-center'>
+                    <Car className='size-5' />
+
+                    {make === "bmw"
+                      ? make.toUpperCase()
+                      : stringToTitleCase(make)}
+                  </p>
+
+                  <p className='flex gap-2 items-center text-muted-foreground text-sm font-normal'>
+                    <Package className='size-5' />
+                    {model}
+                  </p>
+
+                  <p className='flex gap-2 items-center text-muted-foreground text-sm font-normal'>
+                    <Award className='size-5' />
+                    {badge}
+                  </p>
+                </Button>
+              )
+            })}
+          </div>
         </form>
       </Form>
     </div>
