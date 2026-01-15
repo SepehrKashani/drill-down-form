@@ -57,6 +57,7 @@ const FileUploadZone = (props: FileUploadZoneProps) => {
 
   const resetFile = () => {
     setUploadState({ file: null, uploading: false })
+    onChange(undefined)
     if (fileInputRef.current) {
       fileInputRef.current.value = ""
     }

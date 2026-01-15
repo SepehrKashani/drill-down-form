@@ -248,7 +248,7 @@ const LogbookForm = () => {
           <Separator className='my-8' />
 
           {serverResponse && (
-            <pre className='bg-gray-100 p-4 rounded-md border mt-6'>
+            <pre className='bg-gray-100 dark:bg-gray-900 p-4 rounded-md border mt-6'>
               <code className='flex flex-col'>
                 Make: {serverResponse.vehicle.make}
               </code>
@@ -263,7 +263,7 @@ const LogbookForm = () => {
 
               <Separator className='my-4' />
 
-              <code className='block whitespace-pre-wrap wrap-break-word max-h-64 overflow-y-auto rounded bg-muted text-sm'>
+              <code className='block whitespace-pre-wrap wrap-break-word max-h-64 overflow-y-auto rounded text-sm'>
                 {serverResponse.logbook}
               </code>
             </pre>

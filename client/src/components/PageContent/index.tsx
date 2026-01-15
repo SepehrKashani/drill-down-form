@@ -6,12 +6,21 @@ import {
   CardTitle,
 } from "../ui/card"
 import { Separator } from "../ui/separator"
+
+import { ThemeToggle } from "../ThemeToggle"
+
 import LogbookForm from "./LogbookForm"
 
 const PageContent = () => {
   return (
     <div className='p-4 flex flex-col sm:mx-auto sm:w-full sm:max-w-6xl'>
-      <h1 className='text-3xl font-black'>Drill Down Form</h1>
+      <div className='flex justify-between items-center'>
+        <h1 className='text-3xl font-black'>Drill Down Form</h1>
+
+        <div className='w-fit'>
+          <ThemeToggle />
+        </div>
+      </div>
 
       <Card className='mt-4 sm:mx-auto sm:w-full'>
         <CardHeader>
