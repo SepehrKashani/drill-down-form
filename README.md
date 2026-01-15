@@ -1,264 +1,296 @@
-# bhvr 🦫
+# Vehicle Selection Form
 
-![cover](https://cdn.stevedylan.dev/ipfs/bafybeievx27ar5qfqyqyud7kemnb5n2p4rzt2matogi6qttwkpxonqhra4)
+A full-stack TypeScript application for selecting vehicles and uploading logbooks. Built as a technical assignment demonstrating modern web development practices with a focus on type safety, user experience, and clean code architecture.
 
-A full-stack TypeScript monorepo starter with shared types, using Bun, Hono, Vite, and React.
+## 🛠️ Tech Stack
 
-## Why bhvr?
+### Frontend
 
-While there are plenty of existing app building stacks out there, many of them are either bloated, outdated, or have too much of a vendor lock-in. bhvr is built with the opinion that you should be able to deploy your client or server in any environment while also keeping type safety.
+| Technology                                     | Purpose                                                                 |
+| ---------------------------------------------- | ----------------------------------------------------------------------- |
+| [React 19](https://react.dev)                  | UI library for building component-based interfaces                      |
+| [TypeScript](https://www.typescriptlang.org)   | Static type checking for enhanced developer experience and code quality |
+| [Vite](https://vitejs.dev)                     | Next-generation frontend build tool with fast HMR                       |
+| [TanStack Router](https://tanstack.com/router) | Type-safe routing with file-based route generation                      |
+| [React Hook Form](https://react-hook-form.com) | Performant form handling with minimal re-renders                        |
+| [Zod](https://zod.dev)                         | Schema validation with TypeScript type inference                        |
+| [Tailwind CSS v4](https://tailwindcss.com)     | Utility-first CSS framework for rapid UI development                    |
+| [shadcn/ui](https://ui.shadcn.com)             | Accessible, customizable component primitives built on Radix UI         |
+| [Lucide React](https://lucide.dev)             | Beautiful, consistent icon set                                          |
+| [Sonner](https://sonner.emilkowal.ski)         | Toast notifications with a clean API                                    |
 
-## Features
+### Backend
 
-- **Full-Stack TypeScript**: End-to-end type safety between client and server
-- **Shared Types**: Common type definitions shared between client and server
-- **Monorepo Structure**: Organized as a workspaces-based monorepo with Turbo for build orchestration
-- **Modern Stack**:
-  - [Bun](https://bun.sh) as the JavaScript runtime and package manager
-  - [Hono](https://hono.dev) as the backend framework
-  - [Vite](https://vitejs.dev) for frontend bundling
-  - [React](https://react.dev) for the frontend UI
-  - [Turbo](https://turbo.build) for monorepo build orchestration and caching
+| Technology                                   | Purpose                                           |
+| -------------------------------------------- | ------------------------------------------------- |
+| [Hono](https://hono.dev)                     | Lightweight, ultrafast web framework for the edge |
+| [TypeScript](https://www.typescriptlang.org) | End-to-end type safety                            |
 
-## Project Structure
+### Infrastructure
+
+| Technology                   | Purpose                                               |
+| ---------------------------- | ----------------------------------------------------- |
+| [Bun](https://bun.sh)        | Fast JavaScript runtime and package manager           |
+| [Turbo](https://turbo.build) | Monorepo build orchestration with intelligent caching |
+
+## 📁 Project Structure
 
 ```
 .
-├── client/               # React frontend
-├── server/               # Hono backend
-├── shared/               # Shared TypeScript definitions
-│   └── src/types/        # Type definitions used by both client and server
-├── package.json          # Root package.json with workspaces
-└── turbo.json            # Turbo configuration for build orchestration
+├── client/                     # React frontend application
+│   ├── src/
+│   │   ├── assets/             # Static assets and data definitions
+│   │   │   └── vehiclePayload.ts   # Vehicle makes, models, and badges data
+│   │   ├── components/
+│   │   │   ├── FileUploadZone/     # Drag-and-drop file upload component
+│   │   │   ├── PageContent/
+│   │   │   │   └── LogbookForm/    # Main form with vehicle selection
+│   │   │   │       └── components/
+│   │   │   │           ├── PredefinedVehicles/  # Quick-select vehicle buttons
+│   │   │   │           └── UploadLogbook/       # Logbook upload section
+│   │   │   ├── ThemeProvider/      # Dark/light theme context
+│   │   │   ├── ThemeToggle/        # Theme switcher dropdown
+│   │   │   └── ui/                 # shadcn/ui components
+│   │   ├── hooks/
+│   │   │   └── useVehicle.ts       # Form state and submission logic
+│   │   ├── lib/
+│   │   │   └── utils.ts            # Utility functions (cn, stringToTitleCase)
+│   │   ├── models/
+│   │   │   └── vehicle.ts          # Zod schema and TypeScript types
+│   │   └── routes/                 # TanStack Router file-based routes
+│   └── index.html
+├── server/                     # Hono backend API
+│   └── src/
+│       └── index.ts            # API routes and file handling
+├── package.json                # Root package.json with workspaces
+├── turbo.json                  # Turbo build configuration
+└── tsconfig.json               # Shared TypeScript configuration
 ```
 
-### Server
+## ✨ Features Implemented
 
-bhvr uses Hono as a backend API for its simplicity and massive ecosystem of plugins. If you have ever used Express then it might feel familiar. Declaring routes and returning data is easy.
+### 1. Cascading Dropdown Selection (Drill-Down Form)
 
-```
-server
-├── bun.lock
-├── package.json
-├── README.md
-├── src
-│   └── index.ts
-└── tsconfig.json
-```
+The form implements a hierarchical vehicle selection system with three dependent dropdowns:
 
-```typescript src/index.ts
-import { Hono } from 'hono'
-import { cors } from 'hono/cors'
-import type { ApiResponse } from 'shared/dist'
+- **Make** → **Model** → **Badge**
 
-const app = new Hono()
+**Key Implementation Details:**
 
-app.use(cors())
+- Each dropdown only appears after the previous selection is made
+- Changing a parent selection resets dependent fields
+- Uses `useWatch` from React Hook Form for reactive updates
+- Conditional rendering with `hidden` class (not conditional mounting) to preserve form state
 
-app.get('/', (c) => {
-  return c.text('Hello Hono!')
-})
-
-app.get('/hello', async (c) => {
-
-  const data: ApiResponse = {
-    message: "Hello BHVR!",
-    success: true
-  }
-
-  return c.json(data, { status: 200 })
-})
-
-export default app
+```tsx
+// Example: Model dropdown only shows when make is selected
+<Field className={cn("w-full sm:max-w-sm", !makeValue && "hidden")}>
+  <Select disabled={!makeValue}>
+    {/* Model options filtered by selected make */}
+  </Select>
+</Field>
 ```
 
-If you wanted to add a database to Hono you can do so with a multitude of Typescript libraries like [Supabase](https://supabase.com), or ORMs like [Drizzle](https://orm.drizzle.team/docs/get-started) or [Prisma](https://www.prisma.io/orm)
+### 2. Strongly Typed Vehicle Data
 
-### Client
+The vehicle payload uses TypeScript's `as const` assertion with derived types for complete type safety:
 
-bhvr uses Vite + React Typescript template, which means you can build your frontend just as you would with any other React app. This makes it flexible to add UI components like [shadcn/ui](https://ui.shadcn.com) or routing using [React Router](https://reactrouter.com/start/declarative/installation).
+```typescript
+export const MODELS = {
+  ford: {
+    Ranger: ["Raptor", "Raptor X", "Wildtrak"],
+    Falcon: ["XR6", "XR6 Turbo", "XR8"],
+    "Falcon Ute": ["XR6", "XR6 Turbo"],
+  },
+  bmw: {
+    "130d": ["xDrive 26d", "xDrive 30d"],
+    "240i": ["xDrive 30d", "xDrive 50d"],
+    "320e": ["xDrive 75d", "xDrive 80d", "xDrive 85d"],
+  },
+  tesla: {
+    "Model 3": ["Performance", "Long Range", "Dual Motor"],
+  },
+} as const
 
+// Derived types for type-safe access
+export type Make = keyof VehicleModels
+export type Model<M extends Make> = keyof VehicleModels[M]
+export type Badge<
+  M extends Make,
+  T extends Model<M>,
+> = VehicleModels[M][T][keyof VehicleModels[M][T]]
 ```
-client
-├── eslint.config.js
-├── index.html
-├── package.json
-├── public
-│   └── vite.svg
-├── README.md
-├── src
-│   ├── App.css
-│   ├── App.tsx
-│   ├── assets
-│   ├── index.css
-│   ├── main.tsx
-│   └── vite-env.d.ts
-├── tsconfig.app.json
-├── tsconfig.json
-├── tsconfig.node.json
-└── vite.config.ts
-```
 
-```typescript src/App.tsx
-import { useState } from 'react'
-import beaver from './assets/beaver.svg'
-import { ApiResponse } from 'shared'
-import './App.css'
+### 3. Predefined Vehicle Quick Selection
 
-const SERVER_URL = import.meta.env.VITE_SERVER_URL || "http://localhost:3000"
+Users can quickly populate the form with predefined vehicle configurations:
 
-function App() {
-  const [data, setData] = useState<ApiResponse | undefined>()
+- Tesla Model 3 Performance
+- Ford Ranger Raptor
+- BMW 130d xDrive 26d
 
-  async function sendRequest() {
-    try {
-      const req = await fetch(`${SERVER_URL}/hello`)
-      const res: ApiResponse = await req.json()
-      setData(res)
-    } catch (error) {
-      console.log(error)
-    }
-  }
+**Challenge Solved:** Initially, clicking predefined vehicle buttons required multiple clicks due to React's state batching. This was resolved using `flushSync` from React DOM to force synchronous updates:
 
-  return (
-    <>
-      <div>
-        <a href="https://github.com/stevedylandev/bhvr" target="_blank">
-          <img src={beaver} className="logo" alt="beaver logo" />
-        </a>
-      </div>
-      <h1>bhvr</h1>
-      <h2>Bun + Hono + Vite + React</h2>
-      <p>A typesafe fullstack monorepo</p>
-      <div className="card">
-        <button onClick={sendRequest}>
-          Call API
-        </button>
-        {data && (
-          <pre className='response'>
-            <code>
-            Message: {data.message} <br />
-            Success: {data.success.toString()}
-            </code>
-          </pre>
-        )}
-      </div>
-      <p className="read-the-docs">
-        Click the beaver to learn more
-      </p>
-    </>
-  )
+```tsx
+const handleVehicleSelect = (make: string, model: string, badge: string) => {
+  flushSync(() => {
+    form.setValue("make", make, { shouldDirty: true, shouldTouch: true })
+  })
+  flushSync(() => {
+    form.setValue("model", model, { shouldDirty: true, shouldTouch: true })
+  })
+  flushSync(() => {
+    form.setValue("badge", badge, { shouldDirty: true, shouldTouch: true })
+  })
 }
-
-export default App
 ```
 
-### Shared
+### 4. File Upload with Drag & Drop
 
-The Shared package is used for anything you want to share between the Server and Client. This could be types or libraries that you use in both environments.
+A custom file upload zone supporting:
 
+- **Drag and drop** file upload
+- **Click to browse** file selection
+- **Progress indicator** during upload simulation
+- **File type validation** (only `.txt` files accepted)
+- **File size display** with human-readable formatting
+- **Remove file** functionality that properly invalidates the form
+
+**Form Integration:**
+
+The file upload uses `useController` from React Hook Form to integrate with form state and validation:
+
+```tsx
+const {
+  field: { onChange },
+} = useController({
+  name: "logbook",
+  control: form.control,
+})
 ```
-shared
-├── package.json
-├── src
-│   ├── index.ts
-│   └── types
-│       └── index.ts
-└── tsconfig.json
-```
 
-Inside the `src/index.ts` we export any of our code from the folders so it's usable in other parts of the monorepo
+### 5. Form Validation with Zod
+
+Comprehensive form validation ensuring all fields are required before submission:
 
 ```typescript
-export * from "./types"
+export const vehicleSchema = z.object({
+  make: z.string().min(1, "Make is required"),
+  model: z.string().min(1, "Model is required"),
+  badge: z.string().min(1, "Badge is required"),
+  logbook: z
+    .custom<File>((val) => val instanceof File, "Logbook file is required")
+    .refine((file) => file && file.size > 0, "Logbook file is required"),
+})
 ```
 
-By running `bun run dev` or `bun run build` it will compile and export the packages from `shared` so it can be used in either `client` or `server`
+The submit button is disabled until all fields pass validation, including the file upload.
+
+### 6. Dark/Light Theme Support
+
+Full theme support with:
+
+- System preference detection
+- Manual theme toggle (Light/Dark/System)
+- Persistent theme selection via localStorage
+- Smooth transitions between themes
+
+### 7. Backend API
+
+Simple but functional Hono backend with:
+
+- **CORS enabled** for cross-origin requests
+- **Health check endpoint** (`GET /health`)
+- **File upload endpoint** (`POST /upload`) accepting multipart form data
+- **Validation** of required fields and file type
+- **Text file parsing** and response
 
 ```typescript
-import { ApiResponse } from 'shared'
+app.post("/upload", async (c) => {
+  const body = await c.req.parseBody()
+
+  const make = body.make?.toString()
+  const model = body.model?.toString()
+  const badge = body.badge?.toString()
+  const file = body.logbook as File | undefined
+
+  if (!make || !model || !badge || !file) {
+    return c.json({ error: "Missing required fields" }, 400)
+  }
+
+  const logbookText = await file.text()
+
+  return c.json({
+    vehicle: { make, model, badge },
+    logbook: logbookText,
+  })
+})
 ```
 
-## Getting Started
+### 8. Response Display
 
-### Quick Start
+After successful form submission, the server response is displayed showing:
 
-You can start a new bhvr project using the [CLI](https://github.com/stevedylandev/create-bhvr)
+- Selected vehicle details (Make, Model, Badge)
+- Parsed logbook content
 
-```bash
-bun create bhvr
-```
+## 🚀 Getting Started
+
+### Prerequisites
+
+- [Bun](https://bun.sh) v1.0 or higher
 
 ### Installation
 
 ```bash
-# Install dependencies for all workspaces
+# Clone the repository
+git clone <repository-url>
+cd vehicle-selection-form
+
+# Install dependencies
 bun install
 ```
 
 ### Development
 
 ```bash
-# Run all workspaces in development mode with Turbo
+# Run both client and server in development mode
 bun run dev
 
-# Or run individual workspaces directly
-bun run dev:client    # Run the Vite dev server for React
-bun run dev:server    # Run the Hono backend
+# Or run individually
+bun run dev:client    # Vite dev server on http://localhost:5173
+bun run dev:server    # Hono server on http://localhost:3000
 ```
 
 ### Building
 
 ```bash
-# Build all workspaces with Turbo
+# Build all packages
 bun run build
 
-# Or build individual workspaces directly
-bun run build:client  # Build the React frontend
-bun run build:server  # Build the Hono backend
+# Build individually
+bun run build:client
+bun run build:server
 ```
 
-### Additional Commands
+## 🎯 Technical Decisions
 
-```bash
-# Lint all workspaces
-bun run lint
+### Why `hidden` class instead of conditional rendering?
 
-# Type check all workspaces
-bun run type-check
+For the cascading dropdowns, I chose to always render all `Controller` components but toggle visibility with the `hidden` class. This prevents the form fields from being unmounted and losing their values when parent selections change during predefined vehicle selection.
 
-# Run tests across all workspaces
-bun run test
-```
+### Why `flushSync` for predefined vehicles?
 
-### Deployment
+React batches state updates for performance, but this caused issues with dependent form fields. Using `flushSync` ensures each field value is committed to the DOM before setting the next, preventing race conditions with `useWatch`.
 
-Deplying each piece is very versatile and can be done numerous ways, and exploration into automating these will happen at a later date. Here are some references in the meantime.
+### Why Zod for validation?
 
-**Client**
-- [Orbiter](https://orbiter.host)
-- [GitHub Pages](https://vite.dev/guide/static-deploy.html#github-pages)
-- [Netlify](https://vite.dev/guide/static-deploy.html#netlify)
-- [Cloudflare Pages](https://vite.dev/guide/static-deploy.html#cloudflare-pages)
+Zod provides runtime validation with automatic TypeScript type inference, eliminating the need to maintain separate type definitions and validation schemas.
 
-**Server**
-- [Cloudflare Worker](https://gist.github.com/stevedylandev/4aa1fc569bcba46b7169193c0498d0b3)
-- [Bun](https://hono.dev/docs/getting-started/bun)
-- [Node.js](https://hono.dev/docs/getting-started/nodejs)
+### Why TanStack Router?
 
-## Type Sharing
+TanStack Router offers fully type-safe routing with file-based route generation, providing excellent developer experience and catching routing errors at compile time.
 
-Types are automatically shared between the client and server thanks to the shared package and TypeScript path aliases. You can import them in your code using:
+## 📝 License
 
-```typescript
-import { ApiResponse } from 'shared/types';
-```
-
-## Learn More
-
-- [Bun Documentation](https://bun.sh/docs)
-- [Vite Documentation](https://vitejs.dev/guide/)
-- [React Documentation](https://react.dev/learn)
-- [Hono Documentation](https://hono.dev/docs)
-- [Turbo Documentation](https://turbo.build/docs)
-- [TypeScript Documentation](https://www.typescriptlang.org/docs/)
+This project was created as a technical assignment.
