@@ -1,8 +1,8 @@
 import { File, FileSpreadsheet, X } from "lucide-react"
-import { ChangeEvent, DragEvent, useRef, useState } from "react"
+import { type ChangeEvent, type DragEvent, useRef, useState } from "react"
 import { toast } from "sonner"
 
-import { useVehicleForm } from "@/hooks/useVehicle"
+import useVehicle from "@/hooks/useVehicle"
 
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -10,7 +10,7 @@ import { Card } from "@/components/ui/card"
 import { useController } from "react-hook-form"
 
 interface FileUploadZoneProps {
-  form: ReturnType<typeof useVehicleForm>["form"]
+  form: ReturnType<typeof useVehicle>["form"]
 }
 
 const FileUploadZone = (props: FileUploadZoneProps) => {
@@ -32,7 +32,7 @@ const FileUploadZone = (props: FileUploadZoneProps) => {
   })
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  const validFileTypes = ["text/csv", "text/plain", ".txt"]
+  const validFileTypes = ["text/plain", ".txt"]
 
   const handleFile = (file: File | undefined) => {
     if (!file) return
@@ -97,8 +97,10 @@ const FileUploadZone = (props: FileUploadZoneProps) => {
               className='mx-auto h-12 w-12 text-muted-foreground'
               aria-hidden={true}
             />
+
             <div className='flex text-sm leading-6 text-muted-foreground'>
               <p>Drag and drop or</p>
+
               <label
                 htmlFor='file-upload'
                 className='relative cursor-pointer rounded-sm pl-1 font-medium text-primary hover:underline hover:underline-offset-4'
@@ -121,6 +123,7 @@ const FileUploadZone = (props: FileUploadZoneProps) => {
 
         <p className='mt-2 text-xs leading-5 text-muted-foreground sm:flex sm:items-center sm:justify-between'>
           <span>Accepted file types: TXT files.</span>
+
           <span className='pl-1 sm:pl-0'>Max. size: 10MB</span>
         </p>
 
@@ -145,6 +148,7 @@ const FileUploadZone = (props: FileUploadZoneProps) => {
                 <p className='text-xs font-medium text-foreground'>
                   {file?.name}
                 </p>
+
                 <p className='mt-0.5 text-xs text-muted-foreground'>
                   {file && formatFileSize(file.size)}
                 </p>

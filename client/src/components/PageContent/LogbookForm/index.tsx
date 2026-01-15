@@ -1,5 +1,4 @@
-import { useState } from "react"
-import { Controller, useWatch } from "react-hook-form"
+import { Controller } from "react-hook-form"
 
 import { cn, stringToTitleCase } from "@/lib/utils"
 
@@ -20,73 +19,32 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 
-import type { VehicleFormType } from "@/models/vehicle"
-
-import { useVehicleForm } from "@/hooks/useVehicle"
+import useVehicle from "@/hooks/useVehicle"
 
 import { MODELS } from "@/assets/vehiclePayload"
-import type { Make, Model, Badge } from "@/assets/vehiclePayload"
+import type { Badge } from "@/assets/vehiclePayload"
 
 import PredefinedVehicles from "./components/PredefinedVehicles"
 import UploadLogbook from "./components/UploadLogbook"
 
-type ServerResponse = {
-  logbook: string
-  vehicle: {
-    make: Make
-    model: Model<Make>
-    badge: Badge<Make, Model<Make>>
-  }
-}
 const LogbookForm = () => {
-  const [serverResponse, setServerResponse] = useState<ServerResponse>()
-
-  const vehicleFormPayload = useVehicleForm()
+  const vehicleFormPayload = useVehicle()
   const {
+    callbacks: { submitLogbook },
     form,
     form: { formState },
+    makeValue,
+    modelValue,
+    serverResponse,
   } = vehicleFormPayload
 
-  const makeValue = useWatch({ control: form.control, name: "make" }) as Make
-  const modelValue = useWatch({
-    control: form.control,
-    name: "model",
-  }) as Model<typeof makeValue>
-
-  const onSubmit = async (data: VehicleFormType) => {
-    const formData = new FormData()
-
-    formData.append("make", data.make)
-    formData.append("model", data.model)
-    formData.append("badge", data.badge)
-
-    console.log(data, "-----")
-    if (data.logbook) {
-      formData.append("logbook", data.logbook)
-    } else {
-      console.error("No logbook file selected")
-      return
-    }
-
-    const res = await fetch("http://localhost:3000/upload", {
-      method: "POST",
-      body: formData,
-    })
-
-    if (!res.ok) {
-      throw new Error("Upload failed")
-    }
-
-    const result = await res.json()
-    console.log(result, "result")
-    setServerResponse(result)
-  }
-
-  console.log(formState, "fffff")
   return (
     <div>
       <Form {...form}>
-        <form id='upload-logbook-form' onSubmit={form.handleSubmit(onSubmit)}>
+        <form
+          id='upload-logbook-form'
+          onSubmit={form.handleSubmit(submitLogbook)}
+        >
           <FieldGroup className='flex gap-4 flex-col sm:flex-row'>
             <Controller
               name='make'

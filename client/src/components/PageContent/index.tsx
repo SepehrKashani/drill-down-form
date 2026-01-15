@@ -4,10 +4,9 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "../ui/card"
-import { Separator } from "../ui/separator"
-
-import { ThemeToggle } from "../ThemeToggle"
+} from "@/components/ui/card"
+import { Separator } from "@/components/ui/separator"
+import { ThemeToggle } from "@/components/ThemeToggle"
 
 import LogbookForm from "./LogbookForm"
 
@@ -25,8 +24,9 @@ const PageContent = () => {
       <Card className='mt-4 sm:mx-auto sm:w-full'>
         <CardHeader>
           <CardTitle>Upload Logbook</CardTitle>
+
           <CardDescription>
-            Please fill the form below or use our predefined options to
+            Please fill the form below or use our pre-defined options to
             upload/view a logbook
           </CardDescription>
         </CardHeader>

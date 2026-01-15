@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 
 import { Label } from "@/components/ui/label"
 
-import { useVehicleForm } from "@/hooks/useVehicle"
+import useVehicle from "@/hooks/useVehicle"
 
 const preDefinedVehicles = [
   {
@@ -29,7 +29,7 @@ const preDefinedVehicles = [
 ]
 
 interface PredefinedVehiclesProps {
-  form: ReturnType<typeof useVehicleForm>["form"]
+  form: ReturnType<typeof useVehicle>["form"]
 }
 
 const PredefinedVehicles = (props: PredefinedVehiclesProps) => {

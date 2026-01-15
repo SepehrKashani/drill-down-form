@@ -40,13 +40,4 @@ app.post("/upload", async (c) => {
   )
 })
 
-// app.get("/hello", async (c) => {
-//   const data = {
-//     message: "Hello!",
-//     success: true,
-//   }
-
-//   return c.json(data, { status: 200 })
-// })
-
 export default app

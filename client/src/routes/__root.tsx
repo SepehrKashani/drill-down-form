@@ -9,8 +9,10 @@ export const Route = createRootRoute({
     <>
       <ThemeProvider>
         <Outlet />
+
         <Toaster position='top-right' richColors />
       </ThemeProvider>
+
       <TanStackRouterDevtools />
     </>
   ),

@@ -1,14 +1,15 @@
 import { MoonIcon, SunIcon } from "lucide-react"
-import { useTheme } from "@/components/ThemeProvider"
+
+import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { stringToTitleCase } from "@/lib/utils"
+import { useTheme } from "@/components/ThemeProvider"
 
-import { Button } from "../ui/button"
+import { stringToTitleCase } from "@/lib/utils"
 
 export function ThemeToggle() {
   const { theme, setTheme } = useTheme()
