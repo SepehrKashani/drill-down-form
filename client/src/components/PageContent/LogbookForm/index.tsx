@@ -1,8 +1,10 @@
-import { Award, Car, Package, Save, Trash2, UploadCloud } from "lucide-react"
-import { Controller } from "react-hook-form"
+import { Award, Car, Package } from "lucide-react"
+import { Controller, useWatch } from "react-hook-form"
+import { flushSync } from "react-dom"
 
-import { stringToTitleCase } from "@/lib/utils"
+import { cn, stringToTitleCase } from "@/lib/utils"
 
+import { Badge as BadgeComponent } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Field,
@@ -48,30 +50,32 @@ const preDefinedVehicles = [
 
 const LogbookForm = () => {
   const vehicleFormPayload = useVehicleForm()
-  const {
-    form,
-    form: {
-      formState: { isSubmitting, isLoading },
-      handleSubmit,
-    },
-  } = vehicleFormPayload
+  const { form } = vehicleFormPayload
 
-  const makeValue = form.watch("make") as Make
-  const modelValue: Model<typeof makeValue> = form.watch("model") as Model<
-    typeof makeValue
-  >
-  const badgeValue = form.watch("badge") as Badge<
-    typeof makeValue,
-    typeof modelValue
-  >
+  const makeValue = useWatch({ control: form.control, name: "make" }) as Make
+  const modelValue = useWatch({
+    control: form.control,
+    name: "model",
+  }) as Model<typeof makeValue>
 
   const onSubmit = (data: VehicleFormType) => {
     console.log("data", data)
   }
 
-  console.log({ modelValue, makeValue, badgeValue })
+  const handleVehicleSelect = (make: string, model: string, badge: string) => {
+    flushSync(() => {
+      form.setValue("make", make, { shouldDirty: true, shouldTouch: true })
+    })
+    flushSync(() => {
+      form.setValue("model", model, { shouldDirty: true, shouldTouch: true })
+    })
+    flushSync(() => {
+      form.setValue("badge", badge, { shouldDirty: true, shouldTouch: true })
+    })
+  }
+
   return (
-    <div className=''>
+    <div>
       <Form {...form}>
         <form id='upload-logbook-form' onSubmit={form.handleSubmit(onSubmit)}>
           <FieldGroup className='flex flex-row'>
@@ -101,8 +105,8 @@ const LogbookForm = () => {
                     </SelectTrigger>
 
                     <SelectContent>
-                      {Object.keys(MODELS).map((make) => (
-                        <SelectItem value={make}>
+                      {Object.keys(MODELS).map((make, index) => (
+                        <SelectItem value={make} key={index}>
                           {make === "bmw"
                             ? make.toUpperCase()
                             : stringToTitleCase(make)}
@@ -118,80 +122,86 @@ const LogbookForm = () => {
               )}
             />
 
-            {makeValue && (
-              <Controller
-                name='model'
-                control={form.control}
-                render={({ field, fieldState }) => (
-                  <Field
-                    className='w-full sm:max-w-sm'
-                    data-invalid={fieldState.invalid}
+            <Controller
+              name='model'
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <Field
+                  className={cn("w-full sm:max-w-sm", !makeValue && "hidden")}
+                  data-invalid={fieldState.invalid}
+                >
+                  <FieldLabel htmlFor='form-select-model'>
+                    Model <span className='text-red-500'>*</span>
+                  </FieldLabel>
+
+                  <Select
+                    name={field.name}
+                    value={field.value}
+                    onValueChange={field.onChange}
+                    disabled={!makeValue}
                   >
-                    <FieldLabel htmlFor='form-select-model'>
-                      Model <span className='text-red-500'>*</span>
-                    </FieldLabel>
-
-                    <Select
-                      name={field.name}
-                      value={field.value}
-                      onValueChange={field.onChange}
+                    <SelectTrigger
+                      id='form-select-model'
+                      className='min-w-30'
+                      aria-invalid={fieldState.invalid}
                     >
-                      <SelectTrigger
-                        id='form-select-model'
-                        className='min-w-30'
-                        aria-invalid={fieldState.invalid}
-                      >
-                        <SelectValue placeholder='Please select ...' />
-                      </SelectTrigger>
+                      <SelectValue placeholder='Please select ...' />
+                    </SelectTrigger>
 
-                      <SelectContent>
-                        {Object.keys(MODELS[makeValue])?.map((model) => (
-                          <SelectItem value={model}>
+                    <SelectContent>
+                      {makeValue &&
+                        Object.keys(MODELS[makeValue])?.map((model, index) => (
+                          <SelectItem value={model} key={index}>
                             {stringToTitleCase(model)}
                           </SelectItem>
                         ))}
-                      </SelectContent>
-                    </Select>
+                    </SelectContent>
+                  </Select>
 
-                    {fieldState.invalid && (
-                      <FieldError errors={[fieldState.error]} />
-                    )}
-                  </Field>
-                )}
-              />
-            )}
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
+                </Field>
+              )}
+            />
 
-            {makeValue && modelValue && (
-              <Controller
-                name='badge'
-                control={form.control}
-                render={({ field, fieldState }) => (
-                  <Field
-                    className='w-full sm:max-w-sm'
-                    data-invalid={fieldState.invalid}
+            <Controller
+              name='badge'
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <Field
+                  className={cn(
+                    "w-full sm:max-w-sm",
+                    (!makeValue || !modelValue) && "hidden"
+                  )}
+                  data-invalid={fieldState.invalid}
+                >
+                  <FieldLabel htmlFor='form-select-badge'>
+                    Badge <span className='text-red-500'>*</span>
+                  </FieldLabel>
+
+                  <Select
+                    name={field.name}
+                    value={field.value}
+                    onValueChange={field.onChange}
+                    disabled={!makeValue || !modelValue}
                   >
-                    <FieldLabel htmlFor='form-select-badge'>
-                      badge <span className='text-red-500'>*</span>
-                    </FieldLabel>
-
-                    <Select
-                      name={field.name}
-                      value={field.value}
-                      onValueChange={field.onChange}
+                    <SelectTrigger
+                      id='form-select-badge'
+                      className='min-w-30'
+                      aria-invalid={fieldState.invalid}
                     >
-                      <SelectTrigger
-                        id='form-select-badge'
-                        className='min-w-30'
-                        aria-invalid={fieldState.invalid}
-                      >
-                        <SelectValue placeholder='Please select ...' />
-                      </SelectTrigger>
+                      <SelectValue placeholder='Please select ...' />
+                    </SelectTrigger>
 
-                      <SelectContent>
-                        {Object.values(
+                    <SelectContent>
+                      {makeValue &&
+                        modelValue &&
+                        Object.values(
                           MODELS?.[makeValue]?.[modelValue] ?? {}
-                        )?.map((badge) => (
+                        )?.map((badge, index) => (
                           <SelectItem
+                            key={index}
                             value={
                               badge as Badge<
                                 typeof makeValue,
@@ -207,16 +217,15 @@ const LogbookForm = () => {
                             )}
                           </SelectItem>
                         ))}
-                      </SelectContent>
-                    </Select>
+                    </SelectContent>
+                  </Select>
 
-                    {fieldState.invalid && (
-                      <FieldError errors={[fieldState.error]} />
-                    )}
-                  </Field>
-                )}
-              />
-            )}
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
+                </Field>
+              )}
+            />
           </FieldGroup>
 
           <Separator className='my-8' />
@@ -226,29 +235,60 @@ const LogbookForm = () => {
           <div className='grid grid-cols-3 gap-4 h-auto w-full justify-start items-start text-left'>
             {preDefinedVehicles.map((vehicle, index) => {
               const { badge, make, model } = vehicle
+
               return (
                 <Button
-                  className='flex flex-col gap-4 h-auto items-start mt-4'
                   key={index}
-                  variant={"outline"}
+                  variant='outline'
+                  type='button'
+                  onClick={() => handleVehicleSelect(make, model, badge)}
+                  className='group w-full h-auto px-4 py-3 mt-4 flex flex-col gap-2 items-start text-left hover:bg-muted/50'
                 >
-                  <p className='flex gap-2 items-center'>
-                    <Car className='size-5' />
+                  {/* Make */}
+                  <div className='flex w-full items-center gap-2 font-medium'>
+                    <Car className='size-4 text-primary' />
+                    <span>
+                      {make === "bmw"
+                        ? make.toUpperCase()
+                        : stringToTitleCase(make)}
+                    </span>
 
-                    {make === "bmw"
-                      ? make.toUpperCase()
-                      : stringToTitleCase(make)}
-                  </p>
+                    <BadgeComponent
+                      size='sm'
+                      variant='default'
+                      className='ml-auto bg-violet-500 text-white dark:bg-violet-600'
+                    >
+                      Make
+                    </BadgeComponent>
+                  </div>
 
-                  <p className='flex gap-2 items-center text-muted-foreground text-sm font-normal'>
-                    <Package className='size-5' />
-                    {model}
-                  </p>
+                  {/* Model */}
+                  <div className='flex w-full items-center gap-2 text-sm text-muted-foreground'>
+                    <Package className='size-4' />
+                    <span>{model}</span>
 
-                  <p className='flex gap-2 items-center text-muted-foreground text-sm font-normal'>
-                    <Award className='size-5' />
-                    {badge}
-                  </p>
+                    <BadgeComponent
+                      size='sm'
+                      variant='default'
+                      className='ml-auto bg-violet-500 text-white dark:bg-violet-600'
+                    >
+                      Model
+                    </BadgeComponent>
+                  </div>
+
+                  {/* Badge */}
+                  <div className='flex w-full items-center gap-2 text-sm text-muted-foreground'>
+                    <Award className='size-4' />
+                    <span>{badge}</span>
+
+                    <BadgeComponent
+                      size='sm'
+                      variant='default'
+                      className='ml-auto bg-violet-500 text-white dark:bg-violet-600'
+                    >
+                      Badge
+                    </BadgeComponent>
+                  </div>
                 </Button>
               )
             })}
@@ -258,4 +298,5 @@ const LogbookForm = () => {
     </div>
   )
 }
+
 export default LogbookForm
