@@ -207,15 +207,18 @@ const LogbookForm = () => {
 
           {serverResponse && (
             <pre className='bg-gray-100 dark:bg-gray-900 p-4 rounded-md border mt-6'>
-              <code className='flex flex-col'>
-                Make: {serverResponse.vehicle.make}
+              <code className='block whitespace-pre-wrap wrap-break-word max-h-64 overflow-y-auto rounded text-sm'>
+                Make:{" "}
+                {serverResponse.vehicle.make === "bmw"
+                  ? serverResponse.vehicle.make.toUpperCase()
+                  : stringToTitleCase(serverResponse.vehicle.make)}
               </code>
 
-              <code className='flex flex-col'>
+              <code className='block whitespace-pre-wrap wrap-break-word max-h-64 overflow-y-auto rounded text-sm'>
                 Model: {serverResponse.vehicle.model}
               </code>
 
-              <code className='flex flex-col'>
+              <code className='block whitespace-pre-wrap wrap-break-word max-h-64 overflow-y-auto rounded text-sm'>
                 Badge: {serverResponse.vehicle.badge}
               </code>
 
