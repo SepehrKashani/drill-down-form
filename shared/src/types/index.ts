@@ -1,4 +1,4 @@
-export type ApiResponse = {
-  message: string;
-  success: true;
+export type HealthCheckApiResponse = {
+  message: string
+  success: true
 }

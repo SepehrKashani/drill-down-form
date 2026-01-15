@@ -1,0 +1,8 @@
+Make: bmw
+Model: 130d
+Badge: xDrive 26d
+
+Logbook:
+2020/05/01: Initial Service
+2021/06/15: Check-up
+2022/02/01: Crashed into a pole. Major repairs.
