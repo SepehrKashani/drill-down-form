@@ -61,7 +61,11 @@ const LogbookForm = () => {
                   <Select
                     name={field.name}
                     value={field.value}
-                    onValueChange={field.onChange}
+                    onValueChange={(value) => {
+                      field.onChange(value)
+                      form.setValue("model", "")
+                      form.setValue("badge", "")
+                    }}
                   >
                     <SelectTrigger
                       id='form-select-make'

@@ -49,7 +49,6 @@ const submitLogbook = async (params: SubmitLogbookParams) => {
   }
 
   const result = await res.json()
-  console.log(result, "result")
   setServerResponse(result)
 }
 
